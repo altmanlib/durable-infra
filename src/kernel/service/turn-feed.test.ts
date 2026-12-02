@@ -7,7 +7,7 @@ import { type ToolActivity, TurnFeed } from "./turn-feed.ts";
 const MINE = 7 as unknown as SubmissionId;
 const OTHER = 8 as unknown as SubmissionId;
 
-type Slot = { callId: string; name: string; status: "pending" | "running" | "done" };
+type Slot = { callId: string; name: string; status: "pending" | "running" | "sleeping" | "waiting" | "done" };
 
 /** The part of the live state a feed reads: which inputs are running, the partial answer and the tool round. */
 function live(options: { inputs?: SubmissionId[]; partial?: string; tools?: Slot[]; task?: number } = {}): LiveState {
@@ -72,12 +72,16 @@ test("each tool call is reported once per status, and a pending call is not repo
   feed.observe(live({ tools: [slot("pending")] }));
   feed.observe(live({ tools: [slot("running")] }));
   feed.observe(live({ tools: [slot("running")] }));
+  feed.observe(live({ tools: [slot("sleeping")] }));
+  feed.observe(live({ tools: [slot("waiting")] }));
   feed.observe(live({ tools: [slot("done")] }));
   feed.observe(live({ tools: [slot("done")] }));
   feed.end();
   const seen: ToolActivity[] = await drain(feed.tools);
   expect(seen).toEqual([
     { callId: "c1", name: "current_time", status: "running" },
+    { callId: "c1", name: "current_time", status: "sleeping" },
+    { callId: "c1", name: "current_time", status: "waiting" },
     { callId: "c1", name: "current_time", status: "done" },
   ]);
 });

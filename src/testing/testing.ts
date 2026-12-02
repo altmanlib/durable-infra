@@ -139,7 +139,7 @@ export function continueOnce(text = "go on"): AgentExtension {
         onYield: () => {
           if (continued) return undefined;
           continued = true;
-          return { continue: text };
+          return { kind: "continue", continue: text };
         },
       }),
     ],

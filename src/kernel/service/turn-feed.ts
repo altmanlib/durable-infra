@@ -3,8 +3,12 @@ import type { LiveState, SubmissionId, TaskId } from "@earendil-works/pi-durable
 
 import { messageText } from "./transcript.ts";
 
-/** One tool call of a turn changing state. */
-export type ToolActivity = { readonly callId: string; readonly name: string; readonly status: "running" | "done" };
+/** One tool call of a turn changing state (parked calls surface as sleeping/waiting). */
+export type ToolActivity = {
+  readonly callId: string;
+  readonly name: string;
+  readonly status: "running" | "sleeping" | "waiting" | "done";
+};
 
 /** Single-consumer async queue; `take` picks what the next delivery holds. */
 export class Stream<T> implements AsyncIterable<T> {
