@@ -1,12 +1,5 @@
 /** One history entry: `area` says what changed (a kernel area or the application's own), `target` to what, and `before`/`after` the values. */
-export type Change = {
-  seq: number;
-  at: number;
-  area: string;
-  target: string;
-  before: string | null;
-  after: string | null;
-};
+export type Change = { seq: number; at: number; area: string; target: string; before: string | null; after: string | null };
 
 /** A page of changes, newest first. */
 export type ChangePage = { items: Change[] /** Pass as `before` for the next, older page. */; next?: number };

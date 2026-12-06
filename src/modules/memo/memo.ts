@@ -72,10 +72,7 @@ export function createSetMemoTool(deps: Deps) {
     name: "set_memo",
     description: deps.prompts.get("tool.set_memo.description"),
     parameters: obj(
-      {
-        name: str({ description: deps.prompts.get("tool.set_memo.name") }),
-        body: str({ description: deps.prompts.get("tool.set_memo.body") }),
-      },
+      { name: str({ description: deps.prompts.get("tool.set_memo.name") }), body: str({ description: deps.prompts.get("tool.set_memo.body") }) },
       { open: true },
     ),
     deferred: true,

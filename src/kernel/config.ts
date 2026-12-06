@@ -72,12 +72,7 @@ export function createCliproxyModels(
       id: CLIPROXY_PROVIDER,
       name: "OpenAI-compatible",
       baseUrl: config.baseUrl,
-      auth: {
-        apiKey: {
-          name: "LLM API key",
-          resolve: async () => ({ auth: { apiKey: config.apiKey }, source: "LLM_API_KEY" }),
-        },
-      },
+      auth: { apiKey: { name: "LLM API key", resolve: async () => ({ auth: { apiKey: config.apiKey }, source: "LLM_API_KEY" }) } },
       models: all.map((model) => ({
         id: model.id,
         name: model.id,

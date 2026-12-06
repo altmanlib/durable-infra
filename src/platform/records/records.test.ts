@@ -78,9 +78,7 @@ test("two domains number their steps apart and each keeps its own record of them
 test("a step that makes a name without the domain's prefix is refused, so two domains cannot take the same name", async () => {
   const records = await openAt(":memory:");
   const stray: Migrations = {
-    "0001_items": {
-      up: (db) => inTransaction(db, [sql`create table notes_items (a integer) strict`, sql`create index items_by_a on notes_items (a)`]),
-    },
+    "0001_items": { up: (db) => inTransaction(db, [sql`create table notes_items (a integer) strict`, sql`create index items_by_a on notes_items (a)`]) },
   };
   await expect(records.tables("notes", stray)).rejects.toThrow("items_by_a");
 });

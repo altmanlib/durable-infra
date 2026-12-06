@@ -32,8 +32,4 @@ export type ConversationTable = {
   last_active_at: number | null;
 };
 
-export type InsightsSchema = {
-  insights_spend: SpendTable;
-  insights_cursor: CursorTable;
-  insights_conversation: ConversationTable;
-};
+export type InsightsSchema = { insights_spend: SpendTable; insights_cursor: CursorTable; insights_conversation: ConversationTable };

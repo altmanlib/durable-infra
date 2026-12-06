@@ -14,15 +14,7 @@ export type GiteaIssue = { number: number; url: string };
 export type GiteaIssueState = "open" | "closed";
 
 /** One issue as the list shows it: no body. `author` is the login of who opened it, `""` when Gitea names nobody. */
-export type GiteaIssueSummary = {
-  number: number;
-  title: string;
-  state: GiteaIssueState;
-  url: string;
-  author: string;
-  comments: number;
-  updatedAt: string;
-};
+export type GiteaIssueSummary = { number: number; title: string; state: GiteaIssueState; url: string; author: string; comments: number; updatedAt: string };
 
 /** One issue read whole: the summary, its body and its labels. */
 export type GiteaIssueDetail = GiteaIssueSummary & { body: string; labels: string[]; createdAt: string };
@@ -180,11 +172,7 @@ export class GiteaHttpClient implements GiteaClient {
       try {
         response = await this.#fetch(`${this.#baseUrl}/api/v1${path}`, {
           method,
-          headers: {
-            authorization: `token ${this.#token}`,
-            accept: "application/json",
-            ...(body === undefined ? {} : { "content-type": "application/json" }),
-          },
+          headers: { authorization: `token ${this.#token}`, accept: "application/json", ...(body === undefined ? {} : { "content-type": "application/json" }) },
           ...(body === undefined ? {} : { body: JSON.stringify(body) }),
           redirect: "manual",
           signal: combined,

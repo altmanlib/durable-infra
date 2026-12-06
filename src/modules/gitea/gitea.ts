@@ -216,12 +216,7 @@ export function createGiteaIssueGetTool(deps: { settings: ConversationSettings; 
   return defineTool({
     name: GITEA_ISSUE_GET,
     description: deps.prompts.get("tool.gitea_issue_get.description"),
-    parameters: obj(
-      {
-        issue: int({ minimum: 1, description: deps.prompts.get("tool.gitea_issue_get.issue") }),
-      },
-      { open: true },
-    ),
+    parameters: obj({ issue: int({ minimum: 1, description: deps.prompts.get("tool.gitea_issue_get.issue") }) }, { open: true }),
     deferred: true,
     replay: "safe",
     execute: async (args, api, context) => {

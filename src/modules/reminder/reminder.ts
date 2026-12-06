@@ -27,12 +27,7 @@ export const Remind = defineTask<RemindInput, { phase: "wait" } | { phase: "fire
     },
     fire: async (task, runtime, context) => {
       await runtime.commit(async (tx) => {
-        (await tx.doc(Notices)).items.push({
-          id: String(runtime.taskId),
-          key: task.input.key,
-          text: task.input.text,
-          dueAt: task.input.at,
-        });
+        (await tx.doc(Notices)).items.push({ id: String(runtime.taskId), key: task.input.key, text: task.input.text, dueAt: task.input.at });
         return { status: "terminal", outcome: { status: "completed", result: "fired" } };
       }, context);
     },

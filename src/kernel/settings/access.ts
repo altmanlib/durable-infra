@@ -91,10 +91,7 @@ export class AccessList {
         log.warn("access.env_ignored", { channel, configured: seed.length, stored: stored.length });
       }
       this.#opened.add(channel);
-      return {
-        allows: (userId) => this.#lists.get(channel)?.has(String(userId)) ?? false,
-        denied: (userId) => this.#remember(channel, String(userId)),
-      };
+      return { allows: (userId) => this.#lists.get(channel)?.has(String(userId)) ?? false, denied: (userId) => this.#remember(channel, String(userId)) };
     });
   }
 

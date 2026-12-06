@@ -14,6 +14,4 @@ export type EntryTable = {
   updated_by: string;
 };
 
-export type MemoSchema = {
-  memo_entry: EntryTable;
-};
+export type MemoSchema = { memo_entry: EntryTable };

@@ -14,6 +14,4 @@ export type SettingTable = {
   updated_by: string;
 };
 
-export type SettingSchema = {
-  conversation_setting: SettingTable;
-};
+export type SettingSchema = { conversation_setting: SettingTable };

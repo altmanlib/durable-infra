@@ -17,10 +17,7 @@ export type Scenario =
   /** Never answers; ends only when the caller's signal aborts. */
   | { kind: "hang" };
 
-export type ProviderUnderTest = {
-  name: string;
-  create(scenario: Scenario, options: { apiKey: string; timeoutMs: number }): SearchProvider;
-};
+export type ProviderUnderTest = { name: string; create(scenario: Scenario, options: { apiKey: string; timeoutMs: number }): SearchProvider };
 
 export const SECRET_KEY = "key-that-must-never-leak-4711";
 export const PRIVATE_QUERY = "a private question about nothing in particular 9137";

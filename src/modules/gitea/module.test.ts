@@ -7,10 +7,7 @@ test("Gitea is both variables or neither; the address is http(s), kept without a
   // Another program's variables of the unprefixed names are not read.
   expect(giteaConfigFromEnv({ GITEA_URL: "https://other.test", GITEA_TOKEN: "theirs" })).toBeUndefined();
   expect(giteaConfigFromEnv({ BOT_GITEA_URL: " ", BOT_GITEA_TOKEN: "" })).toBeUndefined();
-  expect(giteaConfigFromEnv({ BOT_GITEA_URL: " https://git.test/sub/ ", BOT_GITEA_TOKEN: " t0k " })).toEqual({
-    url: "https://git.test/sub",
-    token: "t0k",
-  });
+  expect(giteaConfigFromEnv({ BOT_GITEA_URL: " https://git.test/sub/ ", BOT_GITEA_TOKEN: " t0k " })).toEqual({ url: "https://git.test/sub", token: "t0k" });
   expect(giteaConfigFromEnv({ BOT_GITEA_URL: "http://10.0.0.5:3000", BOT_GITEA_TOKEN: "t" })?.url).toBe("http://10.0.0.5:3000");
 });
 

@@ -151,13 +151,7 @@ export class UsageLedger {
     const row = listed ? await this.store.listingOf(key) : undefined;
     const moved = listed && row?.conversationId !== Number(id);
     if (cursor && lastEntryId === cursor.lastEntryId && !moved) return;
-    const commit: LedgerCommit = {
-      conversationId: Number(id),
-      key,
-      lastEntryId,
-      spend: [...spend.values()],
-      ...(listed ? { listing: { lastActiveAt } } : {}),
-    };
+    const commit: LedgerCommit = { conversationId: Number(id), key, lastEntryId, spend: [...spend.values()], ...(listed ? { listing: { lastActiveAt } } : {}) };
     await this.store.apply(commit);
   }
 }

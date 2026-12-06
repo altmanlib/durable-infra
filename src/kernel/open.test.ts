@@ -135,10 +135,7 @@ test("a setting a module registered is set and read through the core, for a chan
 
 test("the texts of the modules and of the application are one catalog the console edits; the application replaces a default text", async () => {
   core = await open([clockModule(), memoModule()], {
-    prompts: {
-      entries: { "welcome.test": entry("Hello", "测试渠道的欢迎语", "next-send") },
-      replace: { "system.preamble": "You are the test persona." },
-    },
+    prompts: { entries: { "welcome.test": entry("Hello", "测试渠道的欢迎语", "next-send") }, replace: { "system.preamble": "You are the test persona." } },
   });
   const ids = core.settings.listPrompts().map((view) => view.id);
   expect(ids).toContain("welcome.test");
@@ -195,10 +192,7 @@ test("an application that keeps the history of changes in its business database 
   core = await open([clockModule()], {
     changes: (records) => {
       given = records;
-      return {
-        record: async (change) => void kept.push({ seq: kept.length + 1, ...change }),
-        page: async () => ({ items: [...kept].reverse() }),
-      };
+      return { record: async (change) => void kept.push({ seq: kept.length + 1, ...change }), page: async () => ({ items: [...kept].reverse() }) };
     },
   });
   expect(given).toBe(core.records);

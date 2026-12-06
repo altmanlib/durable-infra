@@ -72,10 +72,7 @@ export function createSetSettingTool(deps: Deps) {
     name: SET_SETTING,
     description: deps.prompts.get("tool.set_setting.description"),
     parameters: obj(
-      {
-        name: str({ description: deps.prompts.get("tool.set_setting.name") }),
-        value: str({ description: deps.prompts.get("tool.set_setting.value") }),
-      },
+      { name: str({ description: deps.prompts.get("tool.set_setting.name") }), value: str({ description: deps.prompts.get("tool.set_setting.value") }) },
       { open: true },
     ),
     deferred: true,
@@ -148,6 +145,4 @@ export function createClearSettingTool(deps: Deps) {
 
 /** The settings section, shown where the conversation has the settings tools. */
 export const settingsSection = (prompts: PromptSource) =>
-  section("settings", ({ agent }) => (agent.tools.some((tool) => tool.name === LIST_SETTINGS) ? prompts.get("system.settings") : undefined), {
-    tag: false,
-  });
+  section("settings", ({ agent }) => (agent.tools.some((tool) => tool.name === LIST_SETTINGS) ? prompts.get("system.settings") : undefined), { tag: false });

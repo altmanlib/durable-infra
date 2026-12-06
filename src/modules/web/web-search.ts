@@ -56,11 +56,7 @@ function parameters(search: SearchProvider, prompts: PromptSource) {
     {
       query: str({ minLength: MIN_QUERY_CHARS, description: prompts.get("tool.web_search.query") }),
       max_results: opt(int({ minimum: 1, maximum: MAX_RESULTS_LIMIT, description: prompts.get("tool.web_search.max_results") })),
-      ...(recency
-        ? {
-            recency: opt(oneOf(days, { description: prompts.get("tool.web_search.recency") })),
-          }
-        : {}),
+      ...(recency ? { recency: opt(oneOf(days, { description: prompts.get("tool.web_search.recency") })) } : {}),
       ...(domains
         ? {
             include_domains: opt(arr(str(), { maxItems: 20, description: prompts.get("tool.web_search.include_domains") })),

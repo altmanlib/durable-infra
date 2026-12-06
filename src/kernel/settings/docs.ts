@@ -20,12 +20,7 @@ export const AllowlistDoc = appDoc<{ channels: Record<string, string[]>; version
 });
 
 /** What was changed, oldest first, newest last; the oldest are dropped past the cap. */
-export const Changes = appDoc<{ items: Change[] }>({
-  kind: "app.changes",
-  version: 1,
-  initial: () => ({ items: [] }),
-  checkpoint: checkpoint.every(50),
-});
+export const Changes = appDoc<{ items: Change[] }>({ kind: "app.changes", version: 1, initial: () => ({ items: [] }), checkpoint: checkpoint.every(50) });
 
 /** Changes kept in the history document; the oldest are dropped past this. */
 export const MAX_CHANGES = 500;

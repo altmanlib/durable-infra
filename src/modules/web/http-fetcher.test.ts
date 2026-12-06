@@ -62,9 +62,7 @@ beforeAll(() => {
               0xe9,
               ...new TextEncoder().encode(`</title></head><body><article><p>${filler}</p></article></body></html>`),
             ]),
-            {
-              headers: { "content-type": "text/html; charset=iso-8859-1" },
-            },
+            { headers: { "content-type": "text/html; charset=iso-8859-1" } },
           );
         case "/meta-charset":
           return new Response(
@@ -73,9 +71,7 @@ beforeAll(() => {
               0xe9,
               ...new TextEncoder().encode(`</title></head><body><article><p>${filler}</p></article></body></html>`),
             ]),
-            {
-              headers: { "content-type": "text/html" },
-            },
+            { headers: { "content-type": "text/html" } },
           );
         case "/forbidden":
           return new Response("no", { status: 403 });

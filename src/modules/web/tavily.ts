@@ -5,12 +5,7 @@ const ENDPOINT = "https://api.tavily.com/search";
 const MAX_BODY_BYTES = 1024 * 1024;
 const TAVILY_MAX_RESULTS = 20;
 
-export type TavilyOptions = {
-  apiKey: string;
-  timeoutMs?: number;
-  endpoint?: string;
-  fetch?: typeof fetch;
-};
+export type TavilyOptions = { apiKey: string; timeoutMs?: number; endpoint?: string; fetch?: typeof fetch };
 
 /** Seconds, or an HTTP date, to milliseconds; undefined when absent or not understood. */
 function retryAfterMs(header: string | null): number | undefined {

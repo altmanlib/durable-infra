@@ -70,10 +70,7 @@ export function createWebFetchTool(deps: { pages: PageFetcher; summarizer: PageS
     name: WEB_FETCH,
     description: deps.prompts.get("tool.web_fetch.description"),
     parameters: obj(
-      {
-        url: str({ description: deps.prompts.get("tool.web_fetch.url") }),
-        prompt: opt(str({ description: deps.prompts.get("tool.web_fetch.prompt") })),
-      },
+      { url: str({ description: deps.prompts.get("tool.web_fetch.url") }), prompt: opt(str({ description: deps.prompts.get("tool.web_fetch.prompt") })) },
       { open: true },
     ),
     // Reading changes nothing and the answer call has no tools, so an interrupted call may simply run again.

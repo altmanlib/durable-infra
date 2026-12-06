@@ -28,9 +28,7 @@ export type PrepareContext = {
 };
 
 /** What a module gets when its extension is built; settings and the Harness are open by then. */
-export type ContributeContext = BaseDeps & {
-  settings: ConversationSettings;
-};
+export type ContributeContext = BaseDeps & { settings: ConversationSettings };
 
 /** The parts of the one `builtin-tools` extension that a module adds. */
 export type Contribution = Pick<Extension, "tools" | "sections" | "tasks">;

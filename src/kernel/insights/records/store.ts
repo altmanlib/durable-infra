@@ -74,13 +74,15 @@ export class InsightsStore {
             total_tokens: totalTokens,
           })
           .onConflict((conflict) =>
-            conflict.columns(["key", "bucket", "kind", "name"]).doUpdateSet((eb) => ({
-              input: eb("insights_spend.input", "+", input),
-              output: eb("insights_spend.output", "+", output),
-              cache_read: eb("insights_spend.cache_read", "+", cacheRead),
-              cache_write: eb("insights_spend.cache_write", "+", cacheWrite),
-              total_tokens: eb("insights_spend.total_tokens", "+", totalTokens),
-            })),
+            conflict
+              .columns(["key", "bucket", "kind", "name"])
+              .doUpdateSet((eb) => ({
+                input: eb("insights_spend.input", "+", input),
+                output: eb("insights_spend.output", "+", output),
+                cache_read: eb("insights_spend.cache_read", "+", cacheRead),
+                cache_write: eb("insights_spend.cache_write", "+", cacheWrite),
+                total_tokens: eb("insights_spend.total_tokens", "+", totalTokens),
+              })),
           )
           .execute();
       }

@@ -22,9 +22,7 @@ function script(rounds: number) {
   return (transcript: TranscriptContext): AssistantMessage => {
     const done = transcript.messages.filter((message) => message.role === "toolResult").length;
     if (done < rounds) {
-      return fauxAssistantMessage([fauxText(words(`round ${done + 1}`)), fauxToolCall("current_time", {}, { id: `call_${done}` })], {
-        stopReason: "toolUse",
-      });
+      return fauxAssistantMessage([fauxText(words(`round ${done + 1}`)), fauxToolCall("current_time", {}, { id: `call_${done}` })], { stopReason: "toolUse" });
     }
     return fauxAssistantMessage(words("final"));
   };

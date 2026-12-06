@@ -63,12 +63,7 @@ export const ZONES: Zone[] = [
     testUses: KERNEL_TESTS,
     packages: DURABLE,
   },
-  {
-    name: "kernel/index.ts",
-    why: "the public surface of the kernel",
-    uses: ["kernel", "platform", "platform/records"],
-    packages: DURABLE,
-  },
+  { name: "kernel/index.ts", why: "the public surface of the kernel", uses: ["kernel", "platform", "platform/records"], packages: DURABLE },
   {
     name: "kernel/open.ts",
     why: "the assembly: it opens the records, the settings and the service and puts the modules in, so it may use all of the kernel",
@@ -137,9 +132,7 @@ export const ZONES: Zone[] = [
 
   // ---- modules: each one stands alone ----
   module("clock", "the time and the application status: read-only facts"),
-  module("reminder", "reminders: a task that waits and leaves a notice for the channel", {
-    uses: [...MODULE_API, "kernel/service/notices.ts"],
-  }),
+  module("reminder", "reminders: a task that waits and leaves a notice for the channel", { uses: [...MODULE_API, "kernel/service/notices.ts"] }),
   module("web", "fetching a page and searching the web, with the libraries that read a page", {
     packages: [...DURABLE, "@mozilla/readability", "linkedom", "turndown"],
   }),
