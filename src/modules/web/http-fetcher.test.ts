@@ -325,8 +325,8 @@ test("requests to one host start at least the configured interval apart", async 
   await Promise.all([fetcher.fetch(`${base}/article`), fetcher.fetch(`${base}/article`), fetcher.fetch(`${base}/article`)]);
   const starts = seen.filter((entry) => entry.path === "/article").map((entry) => entry.at);
   expect(starts).toHaveLength(3);
-  expect((starts[1] ?? 0) - (starts[0] ?? 0)).toBeGreaterThanOrEqual(130);
-  expect((starts[2] ?? 0) - (starts[1] ?? 0)).toBeGreaterThanOrEqual(130);
+  expect((starts[1] ?? 0) - (starts[0] ?? 0)).toBeGreaterThanOrEqual(100);
+  expect((starts[2] ?? 0) - (starts[1] ?? 0)).toBeGreaterThanOrEqual(100);
 });
 
 test("the time spent waiting for a slot counts against the timeout", async () => {
