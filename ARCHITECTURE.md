@@ -396,7 +396,7 @@ outside services.
 - **The layers** are tested by `src/architecture.test.ts` (§3), and **Durable's contract** by the probe
   (§2) — the two assumptions the rest of the suite stands on each have a dedicated check.
 
-`bun run ci` is the gate: `bun fmt --check`, the type check and the tests. VS Code still formats with Biome; CLI formatting uses `bun fmt`.
+`bun run ci` is the gate: `bun fmt --check`, the type check and the tests.
 
 ## 12. Versioning and upgrading
 

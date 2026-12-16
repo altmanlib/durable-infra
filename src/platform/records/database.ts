@@ -8,7 +8,7 @@ import { log } from "../log.ts";
 import { bunSqlite } from "./bun-sqlite.ts";
 
 /** The database before any domain adds its tables. */
-// biome-ignore lint/complexity/noBannedTypes: Kysely's own "no tables yet" schema is the empty object type.
+// Kysely's own "no tables yet" schema is the empty object type.
 export type BareDb = Kysely<{}>;
 
 /** Opens the business database at `path` (or `:memory:`) with no tables of its own; `observe` sees every statement. */
