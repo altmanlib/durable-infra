@@ -1,6 +1,9 @@
 [test]
 preload = ["./src/testing/test-setup.ts"]
 
+[lint]
+ignorePatterns = ["dist/", ".data/"]
+
 # Formatting authority: `bun run format` / `bun run format:check`.
 [fmt]
 printWidth = 160

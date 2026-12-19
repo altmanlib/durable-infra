@@ -33,6 +33,7 @@
   "scripts": {
     "format": "bun fmt src",
     "format:check": "bun fmt --check src",
+    "lint": "bun lint",
     "typecheck": "bun check",
     "test": "bun test --dots --parallel=4",
     "ci": "bun run format:check && bun run typecheck && bun run test",
