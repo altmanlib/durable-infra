@@ -59,8 +59,8 @@ package move together, and `src/probe-durable.ts` runs against the new Durable f
 behaviours the package relies on, so a silent change in them fails there and not in a running bot (§12).
 
 Configuration names what the core needs from the environment (`src/kernel/config.ts`): the model's
-OpenAI-compatible gateway (`LLM_BASE_URL`, `LLM_API_KEY`, `PI_DURABLE_MODEL`), its context window and
-response limit, from which the compaction thresholds derive. Two SQLite files live side by side under the
+OpenAI-compatible gateway (`LLM_BASE_URL`, `LLM_API_KEY`, `PI_DURABLE_MODEL`), its context window,
+response limit and input modalities (`PI_DURABLE_MODEL_INPUT`, default `text`), from which the compaction thresholds derive. Two SQLite files live side by side under the
 application's data directory: `agent.sqlite` for Durable's storage and `app.sqlite` for the business
 database — the reason there are two is §9.
 
@@ -105,7 +105,9 @@ hands the next what it needs.
 7. **The change history** is made, if the application keeps its own (§8).
 8. **`AgentService.open`** receives all of it, plus the extension factory: when the service builds its
    extension, each module contributes, and the parts are merged into the single extension `builtin-tools`.
-   That name is stored by conversations — a persistent identifier (§10).
+   That name is stored by conversations — a persistent identifier (§10). When `openCore` is given an
+   `images` processor, `createFitImagesExtension` is installed right after `builtin-tools` so every tool's
+   returned images are decoded and fitted to model limits before entering the transcript.
 9. The `Core` is returned. The model switch of §7 runs inside the service's open, before work resumes. Besides the services it carries `forget(key)`, the one call that clears a conversation key everywhere (§7).
 
 Key files: `src/kernel/open.ts`, `src/kernel/module.ts`, `src/kernel/config.ts`.

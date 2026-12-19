@@ -11,6 +11,9 @@ export const DEFAULT_MODEL_ID = "grok-4.5";
 export const DEFAULT_CONTEXT_WINDOW = 500_000;
 export const DEFAULT_MAX_TOKENS = 8192;
 
+export type ModelInput = "text" | "image";
+export const DEFAULT_MODEL_INPUT: readonly ModelInput[] = ["text"];
+
 export type CoreConfig = {
   /** The session storage (Durable). */
   databasePath: string;
@@ -23,6 +26,8 @@ export type CoreConfig = {
   contextWindow: number;
   /** Maximum tokens of one model response. */
   maxTokens: number;
+  /** Input modalities accepted by the configured model; defaults to `["text"]`. */
+  modelInput?: readonly ModelInput[];
 };
 
 function requireEnv(env: Record<string, string | undefined>, name: string): string {
@@ -39,6 +44,22 @@ function positiveIntEnv(env: Record<string, string | undefined>, name: string, f
   return value;
 }
 
+function modelInputEnv(env: Record<string, string | undefined>, name: string): readonly ModelInput[] {
+  const raw = env[name]?.trim();
+  if (!raw) return DEFAULT_MODEL_INPUT;
+  const parts = raw
+    .split(/[\s,]+/)
+    .map((part) => part.trim().toLowerCase())
+    .filter(Boolean);
+  const unique: ModelInput[] = [];
+  for (const part of parts) {
+    if (part !== "text" && part !== "image") throw new Error(`${name} must list only "text" and "image", got "${raw}"`);
+    if (!unique.includes(part)) unique.push(part);
+  }
+  if (!unique.includes("text")) throw new Error(`${name} must include "text", got "${raw}"`);
+  return unique;
+}
+
 /** Reads core config from the environment; throws naming the first missing or invalid variable. `dataDir` holds the SQLite files. */
 export function loadCoreConfig(dataDir: string, env: Record<string, string | undefined> = process.env): CoreConfig {
   return {
@@ -49,6 +70,7 @@ export function loadCoreConfig(dataDir: string, env: Record<string, string | und
     modelId: env.PI_DURABLE_MODEL || DEFAULT_MODEL_ID,
     contextWindow: positiveIntEnv(env, "PI_DURABLE_CONTEXT_WINDOW", DEFAULT_CONTEXT_WINDOW),
     maxTokens: positiveIntEnv(env, "PI_DURABLE_MAX_TOKENS", DEFAULT_MAX_TOKENS),
+    modelInput: modelInputEnv(env, "PI_DURABLE_MODEL_INPUT"),
   };
 }
 
@@ -57,11 +79,18 @@ export function loadCoreConfig(dataDir: string, env: Record<string, string | und
  * `thinkingLevelMap` renames the levels the gateway wants (`{ minimal: "low" }`) or marks them unsupported (`null`).
  * An entry with the configured model's id adds these overrides to the configured model.
  */
-export type GatewayModel = { id: string; contextWindow?: number; maxTokens?: number; thinkingLevelMap?: ThinkingLevelMap; reasoning?: boolean };
+export type GatewayModel = {
+  id: string;
+  contextWindow?: number;
+  maxTokens?: number;
+  thinkingLevelMap?: ThinkingLevelMap;
+  reasoning?: boolean;
+  input?: readonly ModelInput[];
+};
 
 /** Models of the OpenAI-compatible gateway: the configured one plus `extra`, which conversations may move to. */
 export function createCliproxyModels(
-  config: Pick<CoreConfig, "baseUrl" | "apiKey" | "modelId" | "contextWindow" | "maxTokens">,
+  config: Pick<CoreConfig, "baseUrl" | "apiKey" | "modelId" | "contextWindow" | "maxTokens" | "modelInput">,
   extra: readonly GatewayModel[] = [],
 ): Models {
   const models = createModels();
@@ -80,7 +109,7 @@ export function createCliproxyModels(
         provider: CLIPROXY_PROVIDER,
         baseUrl: config.baseUrl,
         reasoning: model.reasoning ?? true,
-        input: ["text" as const],
+        input: [...(model.input ?? config.modelInput ?? DEFAULT_MODEL_INPUT)],
         cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
         contextWindow: model.contextWindow ?? config.contextWindow,
         maxTokens: model.maxTokens ?? config.maxTokens,

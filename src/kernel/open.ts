@@ -1,5 +1,7 @@
 import type { Models } from "@earendil-works/pi-ai";
 import { defineExtension, type ModelRef } from "@earendil-works/pi-durable";
+import { createFitImagesExtension } from "@earendil-works/pi-durable/images/fit";
+import type { ImageProcessor } from "@earendil-works/pi-durable/tools";
 
 import { log } from "../platform/log.ts";
 import { Records } from "../platform/records/records.ts";
@@ -64,6 +66,8 @@ export type OpenCoreOptions = {
   extraModels?: readonly GatewayModel[];
   /** Models used instead of the gateway from `config`, for tests and other gateways; see `AgentServiceOptions.catalog`. */
   llm?: { models: Models; model: ModelRef; catalog?: readonly ModelRef[] };
+  /** Fits images returned by any tool to the model's limits before they are committed to the transcript. */
+  images?: ImageProcessor;
   now?: () => Date;
 };
 
@@ -126,6 +130,7 @@ export async function openCore(options: OpenCoreOptions): Promise<Core> {
             sections: parts.flatMap((part) => part.sections ?? []),
             tasks: parts.flatMap((part) => part.tasks ?? []),
           }),
+          ...(options.images ? [createFitImagesExtension(options.images)] : []),
         ];
       },
     });

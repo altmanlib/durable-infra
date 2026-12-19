@@ -21,8 +21,18 @@ describe("loadCoreConfig", () => {
   });
 
   test("reads model parameters from the environment", () => {
-    const config = loadCoreConfig("/data", { ...base, PI_DURABLE_MODEL: "grok-4.7", PI_DURABLE_CONTEXT_WINDOW: "200000", PI_DURABLE_MAX_TOKENS: "4096" });
-    expect(config).toMatchObject({ modelId: "grok-4.7", contextWindow: 200_000, maxTokens: 4096 });
+    const config = loadCoreConfig("/data", {
+      ...base,
+      PI_DURABLE_MODEL: "grok-4.7",
+      PI_DURABLE_CONTEXT_WINDOW: "200000",
+      PI_DURABLE_MAX_TOKENS: "4096",
+      PI_DURABLE_MODEL_INPUT: "text, image",
+    });
+    expect(config).toMatchObject({ modelId: "grok-4.7", contextWindow: 200_000, maxTokens: 4096, modelInput: ["text", "image"] });
+  });
+
+  test.each(["audio", "image", "text,video"])("rejects invalid PI_DURABLE_MODEL_INPUT %p", (value) => {
+    expect(() => loadCoreConfig("/data", { ...base, PI_DURABLE_MODEL_INPUT: value })).toThrow("PI_DURABLE_MODEL_INPUT");
   });
 
   test.each(["abc", "0", "-5", "1.5", "1e3x"])("rejects invalid PI_DURABLE_CONTEXT_WINDOW %p", (value) => {
@@ -67,5 +77,13 @@ describe("createCliproxyModels", () => {
     expect((await models.getModel("cliproxyapi", config.modelId))?.reasoning).toBe(false);
     expect((await models.getModel("cliproxyapi", "plain"))?.reasoning).toBe(true);
     expect((await models.getModel("cliproxyapi", "thinker"))?.reasoning).toBe(true);
+  });
+
+  test("carries model input modalities from config and per-model overrides", async () => {
+    const config = loadCoreConfig("/data", { ...base, PI_DURABLE_MODEL_INPUT: "text,image" });
+    const models = createCliproxyModels(config, [{ id: "text-only", input: ["text"] }, { id: "default-vision" }]);
+    expect((await models.getModel("cliproxyapi", config.modelId))?.input).toEqual(["text", "image"]);
+    expect((await models.getModel("cliproxyapi", "text-only"))?.input).toEqual(["text"]);
+    expect((await models.getModel("cliproxyapi", "default-vision"))?.input).toEqual(["text", "image"]);
   });
 });

@@ -2,6 +2,9 @@ import { afterEach, expect, test } from "bun:test";
 
 import type { TranscriptContext } from "@earendil-works/pi-ai";
 import { fauxAssistantMessage, fauxToolCall } from "@earendil-works/pi-ai/providers/faux";
+import { defineTool } from "@earendil-works/pi-durable";
+import type { ImageProcessor } from "@earendil-works/pi-durable/tools";
+import { obj } from "@earendil-works/pi-schema";
 
 import { clockModule } from "../modules/clock/index.ts";
 import { giteaModule } from "../modules/gitea/index.ts";
@@ -263,4 +266,44 @@ test("forgetting a key clears it everywhere the core keeps it, leaves other keys
   expect((await opened.insights.usage({}, { key: "room:A" })).total.totalTokens).toBe(spentBefore);
   // A memo asked for under the key finds nothing: this starts a new conversation, so it comes last.
   expect(await memoCode("room:A", "get_memo", { name: "plan" }, "r2")).toBe("missing");
+});
+
+test("an image processor fits tool-returned images before they enter the transcript", async () => {
+  const seen: { bytes: number; mimeType: string }[] = [];
+  const processor: ImageProcessor = {
+    async prepare(bytes, mimeType) {
+      seen.push({ bytes: bytes.length, mimeType });
+      return { data: Buffer.from("fitted").toString("base64"), mimeType: "image/jpeg", convertedFrom: "image/png" };
+    },
+  };
+  const showImage = defineTool({
+    name: "show_image",
+    description: "Return an image",
+    parameters: obj({}, { open: true }),
+    replay: "safe",
+    execute: async () => ({ output: [{ type: "image", data: Buffer.from("raw-png").toString("base64"), mimeType: "image/png" }] }),
+  });
+  const imageModule: Module = {
+    name: "images-test",
+    toolSpecs: [{ name: "show_image", scope: "everywhere", access: "anyone" }],
+    contribute: () => ({ tools: [showImage] }),
+  };
+
+  core = await open([imageModule], { images: processor });
+  let toolResult: TranscriptContext["messages"][number] | undefined;
+  faux.setResponses([
+    fauxAssistantMessage([fauxToolCall("show_image", {})], { stopReason: "toolUse" }),
+    (transcript) => {
+      toolResult = transcript.messages.findLast((message) => message.role === "toolResult");
+      return fauxAssistantMessage("saw it");
+    },
+  ]);
+
+  expect(await (await core.agent.send("vision:1", "look", "r1")).answer).toBe("saw it");
+  expect(seen).toEqual([{ bytes: 7, mimeType: "image/png" }]);
+  expect(toolResult?.role).toBe("toolResult");
+  if (toolResult?.role === "toolResult") {
+    const img = toolResult.content.find((part) => part.type === "image");
+    expect(img).toEqual({ type: "image", data: Buffer.from("fitted").toString("base64"), mimeType: "image/jpeg" });
+  }
 });

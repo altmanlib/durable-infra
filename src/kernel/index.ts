@@ -1,7 +1,11 @@
 // Public surface of the kernel: what an application and its channels use. The log, the counters and the business
 // database are in `./platform`, the features in `./modules/*`, the test fixtures in `./testing`.
 
-export { CLIPROXY_PROVIDER, type CoreConfig, createCliproxyModels, type GatewayModel, loadCoreConfig } from "./config.ts";
+export { CLIPROXY_PROVIDER, type CoreConfig, createCliproxyModels, DEFAULT_MODEL_INPUT, type GatewayModel, loadCoreConfig, type ModelInput } from "./config.ts";
+export { createPhotonImages } from "@earendil-works/pi-durable/images";
+export { createFitImagesExtension, type FittedImage, type FittedImages, fitImage, fitImages } from "@earendil-works/pi-durable/images/fit";
+export { createNodePhotonImages, type NodePhotonImagesOptions } from "@earendil-works/pi-durable/images/node";
+export { DEFAULT_IMAGE_LIMITS, type ImageLimits, type ImageProcessor, imageLimits, type PreparedImage } from "@earendil-works/pi-durable/tools";
 export {
   ConversationSettings,
   maxCharsOf,
